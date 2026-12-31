@@ -23,6 +23,7 @@ Copy-New (Join-Path $repo 'vault') (Join-Path $HOME 'Vault')
 Copy-New (Join-Path $repo 'claude\memory') (Join-Path $HOME 'memory')
 Copy-New (Join-Path $repo 'claude\commands') (Join-Path $HOME '.claude\commands')
 Copy-New (Join-Path $repo 'claude\agents') (Join-Path $HOME '.claude\agents')
+Copy-New (Join-Path $repo 'dashboard') (Join-Path $HOME 'dashboard')
 
 foreach ($file in 'CLAUDE.md', 'settings.json') {
     $target = Join-Path $HOME ".claude\$file"
@@ -53,3 +54,4 @@ Write-Host 'Files are in place. Next:' -ForegroundColor Green
 Write-Host "1. Obsidian > Open folder as vault > $(Join-Path $HOME 'Vault')"
 Write-Host '2. Run: claude'
 Write-Host '3. Type: /setup-me'
+Write-Host '4. Then type: /setup-dashboard'

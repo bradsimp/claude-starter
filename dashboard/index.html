@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home base</title>
+<meta name="claude:search" content="A private, minimal project dashboard that works like a simple to-do list app. Each project is a list with its own colored icon, its jobs, and a note on where it left off. A main list gathers every job and anything that needs an answer, and a log shows finished work. White or black, with rounded cards on phones and a sidebar on laptops.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--side:light-dark(#fafafa,#000);--cell:light-dark(#fff,#1c1c1e);--line:light-dark(#ededf2,#2c2c2e);--ink:light-dark(#333,#f5f5f7);--soft:light-dark(#6c6c72,#a1a1a8);--ring:light-dark(#8e8e93,#8e8e93);--red:light-dark(#d3232b,#ff6b6e);--fill:light-dark(#f2f2f4,#2c2c2e);
+--shadow:0 1px 2px light-dark(#33333a0f,#0000),0 6px 20px light-dark(#33333a14,#0000);--lift:0 2px 4px light-dark(#33333a14,#0006),0 10px 30px light-dark(#33333a29,#000a);
+--slate:light-dark(#455054,#b4c0c5);--blue:light-dark(#33539e,#93aef0);--teal:light-dark(#2c7a68,#6fc7b2);--green:light-dark(#55761c,#aacb62);--brown:light-dark(#94602f,#d9ab78);--rose:light-dark(#b93a5c,#f58aa3);--plum:light-dark(#79516a,#d3a3c2);--sky:light-dark(#0f7391,#6cc6de)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Nunito Sans","Avenir Next","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+h1,h2,p,ul{margin:0}
+h1{font-size:26px;line-height:1.2;font-weight:700;overflow-wrap:anywhere;text-wrap:balance}
+h2{font-size:15px;font-weight:700}
+p{overflow-wrap:anywhere;text-wrap:pretty}
+svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+small{font-size:14px;color:var(--soft)}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;min-height:44px;cursor:pointer;text-align:left;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.round{width:44px;height:44px;border-radius:50%;background:var(--cell);box-shadow:var(--shadow);display:grid;place-items:center;flex:none}
+.link{color:var(--soft);font-weight:600;font-size:15px;padding:0 4px;margin:0 -4px}
+@media(hover:hover){.link:hover{color:var(--ink)}}
+
+#side{background:var(--side);min-height:100%;padding:28px 20px 40px}
+#side header{padding:0 4px 20px}#side header p{color:var(--soft);font-size:15px;margin-top:4px}
+#lists{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.list{position:relative;display:grid;grid-template-rows:1fr auto auto;aspect-ratio:1/.98;padding:16px;border-radius:20px;background:var(--cell);box-shadow:var(--shadow);font-weight:700;line-height:1.25;overflow-wrap:anywhere;transition:scale .15s,background-color .15s}
+.list:active{scale:.97}
+.list>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.list small{font-weight:400;margin-top:2px}
+.list.needs::after{content:"";position:absolute;top:22px;right:18px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+#newList{color:var(--soft)}
+
+#main{padding:16px 20px 120px;max-width:820px}
+.head{display:flex;justify-content:space-between;margin-bottom:18px}
+.title{display:flex;gap:12px}.title svg{width:26px;height:26px;margin-top:3px}
+.under{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 16px;min-height:44px;padding-left:38px;color:var(--soft);font-size:15px}
+.note{padding:4px 0 12px 38px;display:grid;gap:10px}
+.note ul{padding-left:18px;color:var(--soft)}.note li{padding:1px 0;overflow-wrap:anywhere}
+.chip{justify-self:start;display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font-size:15px;font-weight:600}
+.chip span{background:var(--fill);border-radius:99px;padding:5px 14px}
+h2{padding:20px 0 6px}h2.red{color:var(--red)}
+.item{display:grid;grid-template-columns:38px minmax(0,1fr);border-bottom:1px solid var(--line)}
+.tick{width:44px;margin-left:-11px;min-height:58px;display:grid;place-items:center}
+.tick i{width:20px;height:20px;border-radius:50%;border:1.7px solid var(--ring);display:grid;place-items:center;transition:border-color .15s,scale .15s}
+.tick svg{width:18px;height:18px;opacity:0;stroke-width:2}
+.tick:active i{scale:.85}
+@media(hover:hover){.tick:hover svg{opacity:.6}}
+.done .tick i{border-color:transparent}.done .tick svg{opacity:1;color:var(--ring)}
+.done p{color:var(--soft)}
+.body{display:grid;align-content:center;gap:1px;padding:10px 0;min-height:58px;width:100%;font-weight:400}
+.body p{font-weight:600}.done .body p{font-weight:400}
+.body a{color:inherit;font-size:14px}
+.empty{padding:44px 0;color:var(--soft);text-align:center}
+.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:4px}
+.entry{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:2px}
+
+#add{position:fixed;z-index:5;bottom:24px;left:50%;translate:-50% 0;margin:0;display:flex;align-items:center;gap:10px;height:52px;padding:0 20px 0 16px;border-radius:26px;background:var(--cell);box-shadow:var(--lift);font-weight:600;cursor:text;transition:width .2s ease-out;width:184px;max-width:calc(100vw - 32px)}
+#add:focus-within,#add.full{width:460px}
+#add svg{color:var(--tone,var(--ring))}
+#add input{flex:1;border:0;outline:0;background:none;height:44px;padding:0}
+#add:focus-within{outline:2px solid var(--tone,var(--ring))}
+#add input::placeholder{color:var(--ink);opacity:1}#add:focus-within input::placeholder{color:var(--soft)}
+#add button{color:var(--ink);font-weight:700}#add:not(.full) button{display:none}
+
+dialog{width:min(420px,calc(100vw - 32px));border:0;border-radius:24px;padding:22px;background:var(--cell);color:var(--ink);box-shadow:var(--lift)}
+dialog::backdrop{background:#0006}
+dialog h1{font-size:20px;margin-bottom:14px}
+dialog form{display:grid;gap:16px}
+dialog label.f{display:grid;gap:6px;font-size:15px;font-weight:600}
+dialog input:not([type=radio]),select{height:48px;width:100%;border:1px solid var(--ring);border-radius:14px;background:var(--bg);padding:0 14px;font-size:16px;font-weight:400}
+fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
+legend{font-size:15px;font-weight:600;padding:0;margin-bottom:4px}
+fieldset label{position:relative;display:grid;place-items:center;height:44px;border-radius:14px;cursor:pointer}
+fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+fieldset label:has(:checked){background:var(--fill)}fieldset label:has(:focus-visible){outline:2px solid var(--sky)}
+fieldset i{width:20px;height:20px;border-radius:50%;background:currentColor}
+fieldset label:has(:checked) i{box-shadow:0 0 0 3px var(--cell),0 0 0 5px currentColor}
+.acts{display:flex;gap:8px;align-items:center}.acts .gap{flex:1}
+.acts button{padding:0 16px;font-weight:700;border-radius:22px}
+.acts .ok{background:var(--ink);color:var(--bg)}.acts .bad{color:var(--red);margin-left:-16px}
+#toast{position:fixed;z-index:9;left:50%;bottom:88px;translate:-50% 0;display:flex;align-items:center;gap:16px;width:max-content;max-width:calc(100vw - 32px);min-height:48px;padding:2px 20px;border-radius:24px;background:var(--ink);color:var(--bg);font-weight:600}
+#toast button{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+@media(max-width:699px){body.home #main,body.home #add,body:not(.home) #side{display:none}}
+@media(min-width:700px){
+ body{display:grid;grid-template-columns:clamp(230px,28vw,300px) minmax(0,1fr)}
+ #side{position:sticky;top:12px;margin:12px 0 12px 12px;height:calc(100vh - 24px);min-height:0;overflow-y:auto;border-radius:20px;background:light-dark(#fafafa,#1c1c1e);box-shadow:var(--shadow);padding:22px 12px}
+ #side header{padding:0 10px 14px}#side h1{font-size:19px}
+ #lists{grid-template-columns:minmax(0,1fr);gap:2px}
+ .list{display:flex;align-items:center;gap:12px;aspect-ratio:auto;min-height:44px;padding:8px 10px;border-radius:12px;background:none;box-shadow:none;font-weight:600}
+ .list span{flex:1}.list small{margin:0}.list small u{display:none}
+ .list[aria-current]{background:var(--fill)}
+ .list.needs::after{position:static;order:1;width:8px;height:8px}.list small{order:2}
+ #main{padding:30px clamp(24px,4vw,56px) 120px;width:100%}
+ #back{display:none}.head{position:absolute;right:clamp(20px,3vw,40px);top:24px}
+ .title{padding-right:60px}
+ #add,#toast{left:calc(50% + clamp(115px,14vw,150px))}
+ #add{max-width:calc(72vw - 48px)}
+}
+@media(hover:hover) and (min-width:700px){.list:hover{background:var(--fill)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="home">
+<nav id="side" aria-label="Lists">
+ <header><h1 id="hello">Hello</h1><p id="sum" role="status">Loading your lists</p></header>
+ <div id="lists"></div>
+</nav>
+<main id="main">
+ <div class="head"><button class="round" id="back" aria-label="All lists"></button><button class="round" id="more" aria-label="Edit project"></button></div>
+ <div id="view"></div>
+</main>
+<form id="add"><span id="addIcon"></span><label class="sr" for="addText">Add new job</label><input id="addText" placeholder="Add new job" autocomplete="off" enterkeyhint="done"><button>Add</button></form>
+
+<dialog id="editJob" aria-labelledby="jobTitle"><h1 id="jobTitle">Edit job</h1><form method="dialog">
+ <label class="f">Job<input id="jobText" autocomplete="off" required></label>
+ <label class="f">Project<select id="jobProject"></select></label>
+ <div class="acts"><button type="button" class="bad" id="dropJob">Delete</button><span class="gap"></span><button type="button" data-close>Cancel</button><button class="ok">Save</button></div>
+</form></dialog>
+<dialog id="editList" aria-labelledby="listTitle"><h1 id="listTitle">New project</h1><form method="dialog">
+ <label class="f">Name<input id="listName" autocomplete="off" required></label>
+ <fieldset id="colors"><legend>Color</legend></fieldset>
+ <fieldset id="icons"><legend>Icon</legend></fieldset>
+ <div class="acts"><button type="button" class="bad" id="hideList">Hide</button><span class="gap"></span><button type="button" data-close>Cancel</button><button class="ok">Save</button></div>
+</form></dialog>
+<div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script>
+{
+const ICONS={
+ briefcase:'<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+ code:'<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+ camera:'<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
+ cart:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
+ heart:'<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+ book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2zM22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+ sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>',
+ home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 22V12h6v10"/>'};
+const UI={
+ todo:'<path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>',
+ inbox:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z"/>',
+ log:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',check:'<path d="M20 6 9 17l-5-5"/>',back:'<path d="m15 18-6-6 6-6"/>',
+ more:'<path d="M12 5v.01M12 12v.01M12 19v.01" stroke-width="3"/>',
+ add:'<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 8v8M8 12h8" stroke="var(--cell)"/>'};
+const COLORS=['blue','teal','green','brown','rose','plum','sky','slate'],NAMES=Object.keys(ICONS);
+const $=id=>document.getElementById(id);
+const svg=(d,c)=>`<svg viewBox="0 0 24 24" aria-hidden="true"${c?` style="color:var(--${c})"`:''}>${d}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const data={projects:[],jobs:[],waiting:[],log:[],settings:[]};
+let store=null,view='todo',logSize=20,editing=null,toastTimer;
+
+const parse=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s??'');return m&&new Date(+m[1],m[2]-1,+m[3])};
+const when=s=>{
+ const d=parse(s);if(!d)return'';
+ const n=Math.round((parse(day())-d)/864e5);
+ return n===0?'today':n===1?'yesterday':n>1&&n<7?n+' days ago':d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'});
+};
+const count=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+const hash=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
+const colorOf=p=>COLORS.includes(p.color)?p.color:COLORS[hash(p.id)%8];
+const iconOf=p=>NAMES.includes(p.icon)?p.icon:NAMES[hash(p.id+'i')%8];
+const project=key=>data.projects.find(p=>p.id===key);
+const shown=()=>data.projects.filter(p=>!p.hidden).sort((a,b)=>String(b.updated??'').localeCompare(String(a.updated??'')));
+const put=(id,html)=>{
+ const el=$(id);if(el.last===html)return;
+ const held=el.contains(document.activeElement)&&document.activeElement.id;
+ el.innerHTML=el.last=html;
+ if(held)$(held)?.focus();
+};
+const toast=(text,undo)=>{
+ const [span,button]=$('toast').children;
+ span.textContent=text;button.hidden=!undo;
+ button.onclick=()=>{$('toast').hidden=true;undo()};
+ $('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},undo?7000:4000);
+};
+const save=async fn=>{
+ if(!store){toast('Not connected yet. Try again in a moment.');return false}
+ try{await fn();return true}catch{toast('That didn’t save. Try again.');return false}
+};
+
+const row=(kind,x,here)=>{
+ const done=kind==='jobs'&&x.status==='done',p=project(x.project);
+ const inside=`<p>${esc(x.text)}</p>${p&&!here?`<small style="color:var(--${colorOf(p)})">${esc(p.name??p.id)}</small>`:''}${x.result?`<small>${esc(x.result)}</small>`:''}`;
+ return`<div class="item${done?' done':''}"><button class="tick" id="t-${kind}-${esc(x.id)}" data-tick="${kind}" data-id="${esc(x.id)}" aria-pressed="${done}" aria-label="${done?'Reopen':'Finish'}: ${esc(x.text)}"><i>${svg(UI.check)}</i></button>
+ ${kind==='jobs'?`<button class="body" id="e-${esc(x.id)}" data-edit="${esc(x.id)}">${inside}</button>`:`<div class="body">${inside}${/^https:\/\//.test(x.link??'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">Open link</a>`:''}</div>`}</div>`;
+};
+
+const draw=()=>{
+ const projects=shown();
+ const needs=data.waiting.filter(w=>!w.done);
+ const todo=data.jobs.filter(j=>j.status!=='done').sort((a,b)=>String(a.at??'').localeCompare(String(b.at??'')));
+ const done=data.jobs.filter(j=>j.status==='done').sort((a,b)=>String(b.finished??'').localeCompare(String(a.finished??'')));
+ const loose=x=>!projects.some(p=>p.id===x.project);
+
+ const h=new Date().getHours(),name=data.settings.find(s=>s.id==='me')?.name;
+ $('hello').textContent=`Good ${h<4?'evening':h<12?'morning':h<17?'afternoon':'evening'}${name?', '+name:''}`;
+ if(store)$('sum').textContent=(needs.length?count(needs.length,'thing')+(needs.length===1?' needs you':' need you'):'Nothing needs you')+(store.local?'. Saved in this browser only':'');
+
+ const card=(key,title,icon,color,jobs,need,word='job')=>`<button class="list${need?' needs':''}" id="l-${esc(key)}" data-view="${esc(key)}"${view===key?' aria-current="page"':''}>${svg(icon,color)}<span>${esc(title)}</span><small>${jobs?`${jobs}<u style="text-decoration:none"> ${word}${jobs===1?'':'s'}</u>`:''}${need?'<em class="sr">, needs you</em>':''}</small></button>`;
+ put('lists',card('todo','To do',UI.todo,'soft',todo.length,needs.length)+card('inbox','Inbox',UI.inbox,'soft',todo.filter(loose).length,needs.some(loose))
+  +projects.map(p=>card('p-'+p.id,p.name??p.id,ICONS[iconOf(p)],colorOf(p),todo.filter(j=>j.project===p.id).length,needs.some(w=>w.project===p.id))).join('')
+  +card('log','Log',UI.log,'soft',0,false)+`<button class="list" id="newList">${svg(UI.plus)}<span>New project</span></button>`);
+
+ const p=view.startsWith('p-')&&projects.find(p=>'p-'+p.id===view);
+ const title=(icon,color,text,under)=>`<div class="title">${svg(icon,color)}<h1>${esc(text)}</h1></div><div class="under">${under}</div>`;
+ const group=(test,fin,here)=>{
+  const n=needs.filter(test),t=todo.filter(test),d=fin.filter(test).slice(0,30);
+  return(n.length?`<h2 class="red">Needs you</h2>${n.map(x=>row('waiting',x,here)).join('')}${t.length||d.length?'<h2>Jobs</h2>':''}`:'')+t.map(x=>row('jobs',x,here)).join('')+d.map(x=>row('jobs',x,here)).join('')
+   ||'<p class="empty"><b>It’s empty so far</b>Add a job and Claude can pick it up.</p>';
+ };
+ const run=n=>n?'<button class="link" id="run">Copy /run-list</button>':'';
+ $('more').hidden=!p;$('add').hidden=view==='log';
+ $('add').style.setProperty('--tone',p?`var(--${colorOf(p)})`:'var(--ring)');
+ if(p){
+  const mine=x=>x.project===p.id,n=todo.filter(mine).length,steps=Array.isArray(p.open)?p.open:[];
+  put('view',title(ICONS[iconOf(p)],colorOf(p),p.name??p.id,`<span>${count(n,'job')}${p.updated?`, last worked on ${esc(when(p.updated))}`:''}</span>${run(n)}`)
+   +`<div class="note"><p>${esc(p.left||'Claude notes where you left off here after each work session.')}</p>${steps.length?`<ul>${steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}${/^https:\/\//.test(p.link??'')?`<a class="chip" href="${esc(p.link)}" target="_blank" rel="noopener"><span>${esc(p.link.slice(8).split('/')[0])}</span></a>`:''}</div>`+group(mine,done,true));
+ }else if(view==='log'){
+  const log=data.log.slice().sort((a,b)=>String(b.on??'').localeCompare(String(a.on??''))||String(b.at??'').localeCompare(String(a.at??'')));
+  put('view',title(UI.log,'soft','Log','<span>Finished work, newest first</span>')+(log.slice(0,logSize).map(l=>{const q=project(l.project);return`<div class="entry"><p>${esc(l.text)}</p><small>${q?`<span style="color:var(--${colorOf(q)})">${esc(q.name??q.id)}</span> `:''}${esc(when(l.on))}</small></div>`}).join('')||'<p class="empty"><b>It’s empty so far</b>Finished work sessions show up here.</p>')+(log.length>logSize?'<button class="link" id="older">Show older</button>':''));
+ }else if(view==='inbox'){
+  const n=todo.filter(loose).length;
+  put('view',title(UI.inbox,'soft','Inbox',`<span>${count(n,'job')} with no project</span>`)+group(loose,done));
+ }else put('view',title(UI.todo,'soft','To do',`<span>${count(todo.length,'job')}</span>${run(todo.length)}`)+group(()=>true,done.filter(j=>j.finished===day())));
+};
+
+const route=()=>{
+ const k=location.hash.slice(1);
+ document.body.classList.toggle('home',!k);
+ view=k||'todo';draw();scrollTo(0,0);
+};
+const goTo=k=>{if(location.hash.slice(1)===k)route();else location.hash=k};
+const fillJob=(text,key)=>{
+ $('jobText').value=text;
+ $('jobProject').innerHTML='<option value="">Inbox</option>'+shown().map(p=>`<option value="${esc(p.id)}">${esc(p.name??p.id)}</option>`).join('');
+ $('jobProject').value=key??'';if($('jobProject').selectedIndex<0)$('jobProject').value='';
+};
+const openList=p=>{
+ editing=p?.id??null;
+ $('listTitle').textContent=p?'Edit project':'New project';$('hideList').hidden=!p;
+ $('listName').value=p?.name??'';
+ const n=data.projects.length;
+ $('c-'+(p?colorOf(p):COLORS[n%8])).checked=true;$('i-'+(p?iconOf(p):NAMES[n%8])).checked=true;
+ $('editList').showModal();
+};
+const picked=n=>document.querySelector(`[name=${n}]:checked`).value;
+
+for(const c of COLORS)$('colors').insertAdjacentHTML('beforeend',`<label style="color:var(--${c})"><input type="radio" name="color" id="c-${c}" value="${c}" aria-label="${c}"><i></i></label>`);
+for(const n of NAMES)$('icons').insertAdjacentHTML('beforeend',`<label><input type="radio" name="icon" id="i-${n}" value="${n}" aria-label="${n}">${svg(ICONS[n])}</label>`);
+$('back').innerHTML=svg(UI.back);$('more').innerHTML=svg(UI.more);$('addIcon').innerHTML=svg(UI.add);
+
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const {tick,id,edit}=b.dataset;
+ if(b.dataset.view)goTo(b.dataset.view);
+ else if(tick==='waiting'){
+  if(await save(()=>store.merge('waiting/'+id,{done:true})))toast('Marked done.',()=>save(()=>store.merge('waiting/'+id,{done:false})));
+ }else if(tick){
+  const back=b.getAttribute('aria-pressed')==='true';
+  save(()=>store.merge('jobs/'+id,back?{status:'todo',finished:''}:{status:'done',finished:day()}));
+ }else if(edit){
+  const j=data.jobs.find(j=>j.id===edit);editing=edit;fillJob(j.text,j.project);$('editJob').showModal();
+ }else if(b.id==='newList')openList();
+ else if(b.id==='older'){logSize+=20;draw()}
+ else if(b.id==='run'){const c='/run-list'+(view.startsWith('p-')?' '+view.slice(2):'');navigator.clipboard.writeText(c).then(()=>toast('Copied. Paste it into Claude Code.'),()=>toast(`Type ${c} in Claude Code.`))}
+ else if('close' in b.dataset)b.closest('dialog').close();
+});
+$('back').addEventListener('click',()=>goTo(''));
+$('more').addEventListener('click',()=>openList(project(view.slice(2))));
+$('dropJob').addEventListener('click',async()=>{
+ const key=editing,{id:_,...old}=data.jobs.find(j=>j.id===key);
+ if(await save(()=>store.remove('jobs/'+key))){$('editJob').close();toast('Job deleted.',()=>save(()=>store.set('jobs/'+key,old)))}
+});
+$('editJob').querySelector('form').addEventListener('submit',async e=>{
+ e.preventDefault();const text=$('jobText').value.trim();if(!text)return;
+ if(await save(()=>store.merge('jobs/'+editing,{text,project:$('jobProject').value})))$('editJob').close();
+});
+$('hideList').addEventListener('click',async()=>{
+ const key=editing;
+ if(await save(()=>store.merge('projects/'+key,{hidden:true}))){$('editList').close();goTo('');toast('Project hidden.',()=>save(()=>store.merge('projects/'+key,{hidden:false})))}
+});
+$('editList').querySelector('form').addEventListener('submit',async e=>{
+ e.preventDefault();const name=$('listName').value.trim();if(!name)return;
+ const look={name,color:picked('color'),icon:picked('icon')};
+ let key=editing;
+ if(!key){
+  key=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||newId();
+  const old=project(key);
+  if(old&&!old.hidden){$('editList').close();goTo('p-'+key);toast('You already have that project.');return}
+  if(!await save(()=>old?store.merge('projects/'+key,{...look,hidden:false}):store.set('projects/'+key,{...look,left:'',open:[],updated:day()})))return;
+  goTo('p-'+key);
+ }else if(!await save(()=>store.merge('projects/'+key,look)))return;
+ $('editList').close();
+});
+const full=()=>$('add').classList.toggle('full',!!$('addText').value);
+$('add').addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')$('addText').focus()});
+$('addText').addEventListener('input',full);
+$('addText').addEventListener('keydown',e=>{if(e.key==='Escape'){$('addText').value='';full();$('addText').blur()}});
+$('add').addEventListener('submit',async e=>{
+ e.preventDefault();const text=$('addText').value.trim();if(!text)return;
+ const key=view.startsWith('p-')?view.slice(2):'';
+ if(await save(()=>store.set('jobs/'+newId(),{text,project:key,status:'todo',at:new Date().toISOString()}))&&$('addText').value.trim()===text){$('addText').value='';full()}
+});
+
+const localStore=()=>{
+ const key='home-base';let all={};
+ try{all=JSON.parse(localStorage.getItem(key))??{}}catch{}
+ const tell=()=>{for(const c in data)data[c]=Object.entries(all).filter(([p])=>p.startsWith(c+'/')).map(([p,d])=>({...d,id:p.slice(c.length+1)}));draw()};
+ const keep=next=>{localStorage.setItem(key,JSON.stringify(next));all=next;tell()};
+ return{local:true,start:tell,
+  set:async(p,d)=>keep({...all,[p]:d}),
+  merge:async(p,d)=>keep({...all,[p]:{...all[p],...d}}),
+  remove:async p=>{const {[p]:_,...rest}=all;keep(rest)}};
+};
+const lost=()=>{if(!store)$('sum').textContent='Can’t reach your lists. Check that you’re signed in to Claude, then reload.'};
+
+const hot=self.claude?.hot;
+hot?.snapshot(()=>({add:$('addText').value,editing,job:$('editJob').open?[$('jobText').value,$('jobProject').value,$('jobProject').selectedOptions[0]?.text]:null,list:$('editList').open?[$('listName').value,picked('color'),picked('icon')]:null}));
+hot?.ready?.(d=>{
+ if(!d)return;
+ if(d.add&&!$('addText').value){$('addText').value=d.add;full()}
+ if(d.job){editing=d.editing;fillJob(d.job[0],'');if(d.job[1]){if(![...$('jobProject').options].some(o=>o.value===d.job[1]))$('jobProject').add(new Option(d.job[2],d.job[1]));$('jobProject').value=d.job[1]}$('editJob').showModal()}
+ if(d.list){openList();editing=d.editing;if(editing){$('listTitle').textContent='Edit project';$('hideList').hidden=false}$('listName').value=d.list[0];$('c-'+d.list[1]).checked=true;$('i-'+d.list[2]).checked=true}
+});
+
+addEventListener('hashchange',route);
+route();
+(async()=>{
+ if(!self.claude){store=localStore();store.start();return}
+ const wait=setTimeout(lost,10000);
+ try{
+  const db=await self.claude.use('db');
+  if(!db){clearTimeout(wait);lost();return}
+  const ready={set:(p,d)=>db.doc(p).set(d),merge:(p,d)=>db.doc(p).update(d),remove:p=>db.doc(p).delete()};
+  const waitingFor=new Set(Object.keys(data));
+  for(const c in data)db.collection(c).onSnapshot(q=>{
+   data[c]=q.docs.map(d=>({...d.data(),id:d.id}));
+   waitingFor.delete(c);if(!waitingFor.size){clearTimeout(wait);store=ready}
+   draw();
+  },()=>{clearTimeout(wait);if(store)toast('Lost the connection. Reload to try again.');else lost()});
+ }catch{clearTimeout(wait);lost()}
+})();
+setInterval(draw,60000);
+}
+</script>
+</body>
+</html>

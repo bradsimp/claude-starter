@@ -14,12 +14,13 @@ You also need Git: https://git-scm.com/downloads/win
 
 ## Set up
 
-1. Open a new PowerShell window and download this repo. A browser window may ask you to sign in to GitHub.
+1. Open a new PowerShell window and download this repo.
 
    ```powershell
    cd $HOME
-   git clone https://github.com/bradsimp/claude-starter.git
-   cd claude-starter
+   irm https://github.com/bradsimp/claude-starter/archive/refs/heads/main.zip -OutFile claude-starter.zip
+   Expand-Archive claude-starter.zip -DestinationPath . -Force
+   cd claude-starter-main
    ```
 
 2. Run the installer.
@@ -36,6 +37,10 @@ You also need Git: https://git-scm.com/downloads/win
    claude
    ```
 
+5. Type `/setup-dashboard`. Pick Aden (the full command center) or Home base (simple lists). It goes on your own Claude account, where only you can see it, and you get a link that also works on your phone.
+
+Already set up? Run steps 1 and 2 again to get anything new, then start `claude` and type `/setup-dashboard`.
+
 ## What goes where
 
 | Folder | What it is |
@@ -45,6 +50,7 @@ You also need Git: https://git-scm.com/downloads/win
 | `~\.claude\commands` | Slash commands |
 | `~\memory` | How you like to work, and decisions you've made |
 | `~\notes` | One file per project |
+| `~\dashboard` | The two dashboard pages |
 
 Your notes live outside this repo, so they are never uploaded to it. The installer never replaces a file you already have.
 
@@ -53,9 +59,12 @@ Your notes live outside this repo, so they are never uploaded to it. The install
 | Command | What it does |
 |---|---|
 | `/setup-me` | Interviews you and fills in your rules |
+| `/setup-dashboard` | Puts your dashboard online, private to you |
+| `/run-list` | Works through the jobs on your dashboard |
+| `/absorb` | Learns from links and files you leave on your dashboard |
 | `/new-project` | Starts a project and its notes file |
 | `/explain` | Explains a project in plain words, without changing it |
-| `/dashboard` | Plans and builds a dashboard |
+| `/dashboard` | Plans and builds a new dashboard for a project |
 | `/review` | Checks recent changes for problems |
 | `/commit` | Saves your changes to git with a clear message |
 | `/update-notes` | Logs what changed in the project's notes |
